@@ -1,0 +1,12 @@
+function J = refineDehaze(refineNet, I, J_coarse)
+% I        : hazy image
+% J_coarse : coarse dehazed image
+
+input = cat(3, I, J_coarse);  % 6 channels
+R = predict(refineNet, input);
+
+% Residual refinement
+J = J_coarse + R;
+J = max(min(J,1),0);
+
+end

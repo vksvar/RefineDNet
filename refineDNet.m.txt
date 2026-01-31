@@ -1,0 +1,42 @@
+function lgraph = refineDNet()
+
+% Input: hazy image + coarse dehazed image
+input = imageInputLayer([NaN NaN 6], ...
+    'Normalization','none', ...
+    'Name','input');
+
+% Shallow features
+shallow = [
+    convolution2dLayer(3,32,'Padding','same','Name','shallow_conv')
+    reluLayer('Name','shallow_relu')
+];
+
+% Refinement blocks
+rb1 = refineBlock('rb1',32);
+rb2 = refineBlock('rb2',32);
+rb3 = refineBlock('rb3',32);
+
+% Reconstruction
+recon = [
+    convolution2dLayer(3,3,'Padding','same','Name','recon_conv')
+];
+
+% Build graph
+lgraph = layerGraph(input);
+
+lgraph = addLayers(lgraph, shallow);
+lgraph = addLayers(lgraph, rb1);
+lgraph = addLayers(lgraph, rb2);
+lgraph = addLayers(lgraph, rb3);
+lgraph = addLayers(lgraph, recon);
+
+% Connections
+lgraph = connectLayers(lgraph,'input','shallow_conv');
+
+lgraph = connectLayers(lgraph,'shallow_relu','rb1_conv1');
+lgraph = connectLayers(lgraph,'rb1_relu2','rb2_conv1');
+lgraph = connectLayers(lgraph,'rb2_relu2','rb3_conv1');
+
+lgraph = connectLayers(lgraph,'rb3_relu2','recon_conv');
+
+end

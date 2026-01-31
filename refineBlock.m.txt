@@ -1,0 +1,11 @@
+function layers = refineBlock(prefix, numFilters)
+
+layers = [
+    convolution2dLayer(3,numFilters,'Padding','same','Name',[prefix '_conv1'])
+    reluLayer('Name',[prefix '_relu1'])
+
+    convolution2dLayer(3,numFilters,'Padding','same','Name',[prefix '_conv2'])
+    reluLayer('Name',[prefix '_relu2'])
+];
+
+end

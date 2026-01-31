@@ -1,0 +1,14 @@
+
+I = im2single(imread('21_outdoor_hazy.jpg'));
+%I = im2single(imread('49_hazy.png'));
+%I = im2single(imread('tianjing_2.png'));
+
+
+% Stage 1: coarse dehazing
+J_coarse = famedDehaze(coarseNet, I);  % or AOD / RYF / FAMED
+
+% Stage 2: refinement
+J = refineDehaze(refineNet, I, J_coarse);
+
+imshowpair(I, J, 'montage')
+title('Hazy vs RefineDNet Output')

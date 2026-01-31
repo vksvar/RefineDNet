@@ -1,0 +1,14 @@
+function [loss, gradients] = modelGradients(net, dlI, dlJc)
+
+input = cat(3, dlI, dlJc);
+R = forward(net, input);
+J = dlJc + R;
+
+Lrec = mean((J - dlJc).^2,'all');
+Lg   = gradientLoss(dlI, J);
+Ls   = smoothnessLoss(J);
+
+loss = Lrec + 0.1*Lg + 0.01*Ls;
+gradients = dlgradient(loss, net.Learnables);
+
+end

@@ -1,0 +1,18 @@
+refineNet = dlnetwork(refineDNet());
+learnRate = 1e-4;
+
+for epoch = 1:30
+    reset(mbq)
+
+    while hasdata(mbq)
+        [I, J_coarse] = next(mbq);
+
+        dlI = dlarray(single(I),'SSCB');
+        dlJc = dlarray(single(J_coarse),'SSCB');
+
+        [loss, grads] = dlfeval(@modelGradients, refineNet, dlI, dlJc);
+        refineNet = adamupdate(refineNet, grads, [], [], epoch, learnRate);
+    end
+
+    fprintf('Epoch %d | Loss %.4f\n', epoch, extractdata(loss));
+end
